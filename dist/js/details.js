@@ -374,7 +374,18 @@ async function invokeOperation(name, button) {
 			QUERY_SPECIFICATION_ID,
 			name,
 		)
-		await client.invokeOperation(GROUP_ALIAS, QUERY_SPECIFICATION_ID, name)
+		const result = await client.invokeOperation(
+			GROUP_ALIAS,
+			QUERY_SPECIFICATION_ID,
+			name,
+		)
+
+		// Operation that copies (e.g. Copy): open the new Specification's running Form.
+		// The copy lives only in this session until it is saved, so a reload would lose it.
+		if (result?.copiedSpecifications?.length > 0) {
+			window.location.href = `run.html?specification=${result.copiedSpecifications[0].id}`
+			return
+		}
 
 		// Refresh page to update content (causes redirect if deleted)
 		location.reload()
